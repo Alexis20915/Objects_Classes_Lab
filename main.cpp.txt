@@ -1,0 +1,221 @@
+#include <iostream>
+#include <vector>
+#include <string>
+
+using namespace std;
+
+class BankAccount {
+private:
+    string accountNumber;        // Stores account number
+    string accountHolderName;     // Stores account holder name
+    double balance;               // Stores account balance
+
+public:
+    // Default constructor (creates empty account)
+    BankAccount() {
+        accountNumber = "";
+        accountHolderName = "";
+        balance = 0.0;
+    }
+
+    // Constructor with starting values
+    BankAccount(string num, string name, double bal) {
+        accountNumber = num;
+        accountHolderName = name;
+
+        // Prevent negative starting balance
+        if (bal >= 0) {
+            balance = bal;
+        } else {
+            balance = 0.0;
+        }
+    }
+
+    // Getter for account number
+    string getAccountNumber() const {
+        return accountNumber;
+    }
+
+    // Getter for account holder name
+    string getAccountHolderName() const {
+        return accountHolderName;
+    }
+
+    // Getter for balance
+    double getBalance() const {
+        return balance;
+    }
+
+    // Setter to change account holder name
+    void setAccountHolderName(string newName) {
+        accountHolderName = newName;
+    }
+
+    // Adds money if the amount is valid
+    bool deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            return true;
+        }
+        return false;
+    }
+
+    // Removes money only if enough balance exists
+    bool withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            return true;
+        }
+        return false;
+    }
+};
+
+// Finds an account in the vector using account number
+int findAccount(vector<BankAccount>& accounts, string num) {
+    for (int i = 0; i < accounts.size(); i++) {
+        if (accounts[i].getAccountNumber() == num) {
+            return i; // Return index if found
+        }
+    }
+    return -1; // Return -1 if not found
+}
+
+int main() {
+    vector<BankAccount> accounts;   // Stores all bank accounts
+    int choice;                      // Menu option
+    bool running = true;             // Controls program loop
+
+    while (running) {
+        cout << endl;
+        cout << "===== Bank Menu =====" << endl;
+        cout << "1. Create Account" << endl;
+        cout << "2. View Accounts" << endl;
+        cout << "3. Deposit Money" << endl;
+        cout << "4. Withdraw Money" << endl;
+        cout << "5. Change Account Name" << endl;
+        cout << "6. Exit" << endl;
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        // Create new account
+        if (choice == 1) {
+            string num, name;
+            double bal;
+
+            cout << "Enter account number: ";
+            cin >> num;
+
+            // Check if account already exists
+            if (findAccount(accounts, num) != -1) {
+                cout << "Account already exists." << endl;
+                continue;
+            }
+
+            cout << "Enter account holder name: ";
+            cin >> name;
+
+            cout << "Enter starting balance: ";
+            cin >> bal;
+
+            accounts.push_back(BankAccount(num, name, bal)); // Add new account
+            cout << "Account created successfully." << endl;
+        }
+
+        // Show all accounts
+        else if (choice == 2) {
+            if (accounts.empty()) {
+                cout << "No accounts found." << endl;
+                continue;
+            }
+
+            for (int i = 0; i < accounts.size(); i++) {
+                cout << endl;
+                cout << "Account #" << i + 1 << endl;
+                cout << "Number: " << accounts[i].getAccountNumber() << endl;
+                cout << "Name: " << accounts[i].getAccountHolderName() << endl;
+                cout << "Balance: $" << accounts[i].getBalance() << endl;
+            }
+        }
+
+        // Deposit money
+        else if (choice == 3) {
+            string num;
+            double amount;
+
+            cout << "Enter account number: ";
+            cin >> num;
+
+            int pos = findAccount(accounts, num);
+            if (pos == -1) {
+                cout << "Account not found." << endl;
+                continue;
+            }
+
+            cout << "Enter deposit amount: ";
+            cin >> amount;
+
+            if (accounts[pos].deposit(amount)) {
+                cout << "Deposit successful." << endl;
+            } else {
+                cout << "Invalid amount." << endl;
+            }
+        }
+
+        // Withdraw money
+        else if (choice == 4) {
+            string num;
+            double amount;
+
+            cout << "Enter account number: ";
+            cin >> num;
+
+            int pos = findAccount(accounts, num);
+            if (pos == -1) {
+                cout << "Account not found." << endl;
+                continue;
+            }
+
+            cout << "Enter withdrawal amount: ";
+            cin >> amount;
+
+            if (accounts[pos].withdraw(amount)) {
+                cout << "Withdrawal successful." << endl;
+            } else {
+                cout << "Insufficient funds or invalid amount." << endl;
+            }
+        }
+
+        // Change account holder name
+        else if (choice == 5) {
+            string num, newName;
+
+            cout << "Enter account number: ";
+            cin >> num;
+
+            int pos = findAccount(accounts, num);
+            if (pos == -1) {
+                cout << "Account not found." << endl;
+                continue;
+            }
+
+            cout << "Enter new name: ";
+            cin >> newName;
+
+            accounts[pos].setAccountHolderName(newName);
+            cout << "Name updated successfully." << endl;
+        }
+
+        // Exit program
+        else if (choice == 6) {
+            cout << "Exiting program..." << endl;
+            running = false;
+        }
+
+        // Invalid menu option
+        else {
+            cout << "Invalid menu choice." << endl;
+        }
+    }
+
+    return 0; // End program
+}
